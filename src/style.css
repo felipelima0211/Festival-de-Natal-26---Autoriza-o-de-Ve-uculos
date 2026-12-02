@@ -65,3 +65,4 @@
 .regras h2{text-align:center}
 .regras ul{list-style:none;padding-left:0}
 .regras li{margin:6px 0}
+.regras ul{text-align:justify;text-align-last:center;hyphens:auto;-webkit-hyphens:auto}
