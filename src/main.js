@@ -202,9 +202,7 @@ function servidor() {
       '<div class="card"><div class="ok-topo"><h2>Veículo autorizado com sucesso!</h2>' +
       '<div class="ok-loja">'+esc(r.loja)+'</div>' +
       '<div class="placaBR"><div class="faixa">BRASIL</div><div class="num">'+esc(formatarPlaca(r.placa))+'</div></div>' +
-      '<div class="ok-cod"><span>Código</span>'+esc(r.codigo)+'</div></div>' +
-      '<img id="imgAut" alt="Autorização do veículo '+esc(r.placa)+'"></div>';
-    document.getElementById('imgAut').src = gerarImagem(r, link);
+      '<div class="ok-cod"><span>Código</span>'+esc(r.codigo)+'</div></div></div>';
     window.scrollTo(0,0);
   }
 
