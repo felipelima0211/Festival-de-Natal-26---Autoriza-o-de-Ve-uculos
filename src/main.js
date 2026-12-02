@@ -146,8 +146,7 @@ function servidor() {
         '<label class="aceite"><input type="checkbox" id="aceite"><span>Li e concordo com as regras: retirarei o veículo logo após o descarregamento e não usarei Uber ou apps de entrega.</span></label>' +
         '<div class="erro" id="erro"></div>' +
         '<button type="submit" id="btn">Solicitar autorização</button>' +
-      '</form>' +
-      '<div class="rodape">Cada autorização gera um código único, conferido na portaria.</div>';
+      '</form>';
 
     var placa = document.getElementById('placa');
     placa.addEventListener('input', function(){
@@ -204,7 +203,6 @@ function servidor() {
       '<div class="placaBR"><div class="faixa">BRASIL</div><div class="num">'+esc(formatarPlaca(r.placa))+'</div></div>' +
       '<div class="ok-cod"><span>Código</span>'+esc(r.codigo)+'</div></div>' +
       '<button id="baixar">Salvar imagem na galeria</button>' +
-      '<button class="sec" id="copiar">Copiar link da autorização</button>' +
       '<button class="sec" id="nova">Cadastrar outro veículo</button></div>';
     var url = gerarImagem(r, link), nome = 'autorizacao-' + r.placa + '.png';
     document.getElementById('baixar').onclick = function(){
@@ -220,12 +218,6 @@ function servidor() {
         }
         baixar();
       }).catch(baixar);
-    };
-    document.getElementById('copiar').onclick = function(){
-      var b = this;
-      var ok = function(){ b.textContent = 'Link copiado ✓'; };
-      if (navigator.clipboard) navigator.clipboard.writeText(link).then(ok, function(){ prompt('Copie o link:', link); });
-      else prompt('Copie o link:', link);
     };
     document.getElementById('nova').onclick = function(){ abertoEm = Date.now(); faixa(true); carregarForm(); };
     window.scrollTo(0,0);
