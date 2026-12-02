@@ -197,8 +197,11 @@ function servidor() {
   // ---------------- SUCESSO + IMAGEM ----------------
   function sucesso(r){
     var link = URL_APP + '?c=' + encodeURIComponent(r.codigo);
+    faixa(false);
     app.innerHTML =
       '<div class="card"><div class="ok-topo"><h2>Veículo autorizado com sucesso!</h2>' +
+      '<div class="ok-loja">'+esc(r.loja)+'</div>' +
+      '<div class="placaBR"><div class="faixa">BRASIL</div><div class="num">'+esc(formatarPlaca(r.placa))+'</div></div>' +
       '<p>Salve a imagem e apresente na portaria.' + (r.vagasRestantes >= 0 ? ' Vagas restantes para a loja: <b>'+r.vagasRestantes+'</b>.' : '') + '</p></div>' +
       '<img id="imgAut" alt="Autorização do veículo '+esc(r.placa)+'">' +
       '<button id="baixar">Baixar imagem</button>' +
@@ -217,9 +220,11 @@ function servidor() {
       if (navigator.clipboard) navigator.clipboard.writeText(link).then(ok, function(){ prompt('Copie o link:', link); });
       else prompt('Copie o link:', link);
     };
-    document.getElementById('nova').onclick = function(){ abertoEm = Date.now(); carregarForm(); };
+    document.getElementById('nova').onclick = function(){ abertoEm = Date.now(); faixa(true); carregarForm(); };
     window.scrollTo(0,0);
   }
+
+  function faixa(mostrar){ var f = document.querySelector('.faixa-sub'); if (f) f.style.display = mostrar ? '' : 'none'; }
 
   function formatarPlaca(p){ return p.slice(0,3)+'-'+p.slice(3); }
 

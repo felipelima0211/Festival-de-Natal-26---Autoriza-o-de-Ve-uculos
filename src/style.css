@@ -55,3 +55,7 @@
   .dados span{color:var(--suave)!important}
   .relogio{margin-top:16px;font-size:13px;color:var(--suave)}
   .relogio b{color:var(--ouro);font-variant-numeric:tabular-nums}
+.ok-topo .ok-loja{font-size:24px;font-weight:800;color:#fff;margin:10px 0 2px}
+.ok-topo .placaBR{margin:8px auto 12px;min-width:200px}
+.ok-topo .placaBR .num{font-size:34px}
+.faixa-sub[style*="none"] + main{margin-top:14px}
