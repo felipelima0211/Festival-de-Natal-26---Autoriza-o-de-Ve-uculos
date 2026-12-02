@@ -202,25 +202,9 @@ function servidor() {
       '<div class="card"><div class="ok-topo"><h2>Veículo autorizado com sucesso!</h2>' +
       '<div class="ok-loja">'+esc(r.loja)+'</div>' +
       '<div class="placaBR"><div class="faixa">BRASIL</div><div class="num">'+esc(formatarPlaca(r.placa))+'</div></div>' +
-      '<p>Salve a imagem e apresente na portaria.' + (r.vagasRestantes >= 0 ? ' Vagas restantes para a loja: <b>'+r.vagasRestantes+'</b>.' : '') + '</p></div>' +
-      '<img id="imgAut" alt="Autorização do veículo '+esc(r.placa)+'">' +
-      '<button id="baixar">Baixar imagem</button>' +
-      '<button class="sec" id="copiar">Copiar link da autorização</button>' +
-      '<button class="sec" id="nova">Cadastrar outro veículo</button>' +
-      '<div class="aviso">No celular, você também pode tocar e segurar a imagem para salvar.<br>A portaria confere o código ao vivo no sistema. Imagens alteradas não passam.</div></div>';
-    var url = gerarImagem(r, link);
-    var img = document.getElementById('imgAut'); img.src = url;
-    document.getElementById('baixar').onclick = function(){
-      var a = document.createElement('a'); a.href = url; a.download = 'autorizacao-'+r.placa+'.png';
-      document.body.appendChild(a); a.click(); a.remove();
-    };
-    document.getElementById('copiar').onclick = function(){
-      var b = this;
-      var ok = function(){ b.textContent = 'Link copiado ✓'; };
-      if (navigator.clipboard) navigator.clipboard.writeText(link).then(ok, function(){ prompt('Copie o link:', link); });
-      else prompt('Copie o link:', link);
-    };
-    document.getElementById('nova').onclick = function(){ abertoEm = Date.now(); faixa(true); carregarForm(); };
+      '<div class="ok-cod"><span>Código</span>'+esc(r.codigo)+'</div></div>' +
+      '<img id="imgAut" alt="Autorização do veículo '+esc(r.placa)+'"></div>';
+    document.getElementById('imgAut').src = gerarImagem(r, link);
     window.scrollTo(0,0);
   }
 

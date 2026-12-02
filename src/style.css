@@ -59,3 +59,5 @@
 .ok-topo .placaBR{margin:8px auto 12px;min-width:200px}
 .ok-topo .placaBR .num{font-size:34px}
 .faixa-sub[style*="none"] + main{margin-top:14px}
+.ok-topo .ok-cod{font-size:26px;font-weight:800;color:var(--ouro);letter-spacing:.04em}
+.ok-topo .ok-cod span{display:block;font-size:11px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--suave);margin-bottom:2px}
