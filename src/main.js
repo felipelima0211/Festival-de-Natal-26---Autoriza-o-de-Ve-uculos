@@ -3,14 +3,15 @@ import { createClient } from '@supabase/supabase-js';
 
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL;
 const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY;
-const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persistSession: false } });
+const CONFIG_OK = /^https:\/\/\S+$/.test(SUPABASE_URL || "") && !/SEU-PROJETO/.test(SUPABASE_URL) && !!SUPABASE_ANON_KEY && !/cole-aqui/.test(SUPABASE_ANON_KEY);
+const sb = CONFIG_OK ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persistSession: false } }) : null;
 
 // Funções do servidor (Supabase)
 const api = {
   async listarLojas() {
-    const { data, error } = await sb.from('lojas').select('nome').eq('ativa', true);
+    const { data, error } = await sb.rpc('listar_lojas');
     if (error) throw error;
-    return data.map(r => r.nome).sort((a, b) => a.localeCompare(b, 'pt-BR'));
+    return data.sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
   },
   async cadastrar(d) {
     const { data, error } = await sb.rpc('solicitar_autorizacao', {
@@ -35,7 +36,10 @@ function servidor() {
     withFailureHandler(f) { falha = f; return cadeia; }
   };
   Object.keys(api).forEach(nome => {
-    cadeia[nome] = (...args) => { api[nome](...args).then(ok, e => { console.error(e); falha(e); }); };
+    cadeia[nome] = (...args) => {
+      if (!sb) { falha(new Error('Chaves do Supabase não configuradas (VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY).')); return; }
+      api[nome](...args).then(ok, e => { console.error(e); falha(e); });
+    };
   });
   return cadeia;
 }
@@ -126,7 +130,11 @@ function servidor() {
   }
 
   function renderForm(lojas){
-    var opts = '<option value="">Selecione a loja</option>' + lojas.map(function(l){return '<option>'+esc(l)+'</option>';}).join('');
+    var opts = '<option value="">Selecione a loja</option>' + lojas.map(function(l){
+      return l.lotada
+        ? '<option value="'+esc(l.nome)+'" data-lotada="1">'+esc(l.nome)+' (completa)</option>'
+        : '<option value="'+esc(l.nome)+'">'+esc(l.nome)+'</option>';
+    }).join('');
     app.innerHTML = regrasHTML(false) +
       '<form class="card" id="f" autocomplete="off" novalidate>' +
         '<label for="loja">Loja</label><select id="loja" required>'+opts+'</select>' +
@@ -145,6 +153,18 @@ function servidor() {
     placa.addEventListener('input', function(){
       var v = placa.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,7);
       placa.value = v.length > 3 ? v.slice(0,3)+'-'+v.slice(3) : v;
+    });
+    var selLoja = document.getElementById('loja');
+    selLoja.addEventListener('change', function(){
+      var op = selLoja.options[selLoja.selectedIndex];
+      var btn = document.getElementById('btn');
+      if (op && op.dataset.lotada) {
+        mostrarErro('Para a loja ' + op.value + ', os ' + MAX + ' veículos já foram cadastrados.');
+        btn.disabled = true;
+      } else {
+        document.getElementById('erro').style.display = 'none';
+        btn.disabled = false;
+      }
     });
     document.getElementById('f').addEventListener('submit', enviar);
   }
@@ -295,7 +315,7 @@ function servidor() {
   function carregarForm(){
     app.innerHTML = '<div class="card carregando">Carregando…</div>';
     servidor().withSuccessHandler(renderForm)
-      .withFailureHandler(function(){ app.innerHTML='<div class="card">Não foi possível carregar as lojas. Atualize a página.</div>'; })
+      .withFailureHandler(function(e){ app.innerHTML='<div class="card">Não foi possível carregar as lojas. Atualize a página.<div style="margin-top:8px;font-size:12px;color:#fbf6ecb3">Detalhe: '+esc((e && (e.message || e.hint)) || 'erro de conexão')+'</div></div>'; })
       .listarLojas();
   }
 

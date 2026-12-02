@@ -125,7 +125,7 @@ begin
   select count(*) into v_ativos from autorizacoes where loja_id = v_loja.id and status = 'ATIVO';
   if v_ativos >= v_max then
     return json_build_object('ok', false, 'erro',
-      'Esta loja já atingiu o limite de ' || v_max || ' veículos autorizados.');
+      'Para a loja ' || v_loja.nome || ', os ' || v_max || ' veículos já foram cadastrados.');
   end if;
 
   -- Código único e aleatório: FN26-XXXX-XXXX
@@ -190,6 +190,26 @@ revoke all on function public.solicitar_autorizacao(text, text, text, boolean, t
 revoke all on function public.verificar_autorizacao(text) from public;
 grant execute on function public.solicitar_autorizacao(text, text, text, boolean, text, integer) to anon, authenticated;
 grant execute on function public.verificar_autorizacao(text) to anon, authenticated;
+
+-- ---------------- Função: listar lojas (com aviso de lotada) ----------------
+create or replace function public.listar_lojas()
+returns table (nome text, lotada boolean)
+language sql
+security definer
+set search_path = public
+stable
+as $$
+  select l.nome,
+         count(a.codigo) >= coalesce((select valor::int from config where chave = 'max_por_loja'), 3) as lotada
+    from lojas l
+    left join autorizacoes a on a.loja_id = l.id and a.status = 'ATIVO'
+   where l.ativa
+   group by l.id, l.nome
+   order by l.nome;
+$$;
+
+revoke all on function public.listar_lojas() from public;
+grant execute on function public.listar_lojas() to anon, authenticated;
 
 -- ---------------- Visão para a organização (Table Editor) ----------------
 create or replace view public.painel_autorizacoes with (security_invoker = true) as

@@ -2,7 +2,7 @@
 
 App público onde as lojas cadastram até 3 veículos para o descarregamento. Cada autorização gera uma imagem em 9:16 com um código único, que a portaria confere ao vivo.
 
-- **Site:** HTML/JS estático (Vite), publicado no GitHub Pages
+- **Site:** HTML/JS estático (Vite), publicado na Vercel
 - **Banco e regras:** Supabase (Postgres com RLS)
 
 ## 1. Supabase (uma vez)
@@ -11,20 +11,19 @@ App público onde as lojas cadastram até 3 veículos para o descarregamento. Ca
 2. Em **Table Editor → lojas**, apague as lojas de exemplo e cadastre as lojas reais. Deixe `ativa` marcado.
 3. Em **Project Settings → API**, copie a **Project URL** e a chave **anon public**.
 
-## 2. Chaves
+## 2. Publicar na Vercel
 
-- **Para rodar no computador:** preencha o arquivo `.env`. Ele não vai para o GitHub.
-- **Para publicar:** no GitHub, abra **Settings → Secrets and variables → Actions → New repository secret** e crie:
-  - `VITE_SUPABASE_URL`
-  - `VITE_SUPABASE_ANON_KEY`
+1. Abra vercel.com → **Add New → Project** e importe o repositório `Festival-de-Natal-26---Autoriza-o-de-Ve-uculos`. A Vercel detecta o Vite sozinha.
+2. Em **Environment Variables**, crie as duas chaves abaixo. Elas ficam só na Vercel, nunca no GitHub:
+   - `VITE_SUPABASE_URL`: a Project URL do Supabase
+   - `VITE_SUPABASE_ANON_KEY`: a chave **anon public** (nunca use a `service_role`)
+3. Clique em **Deploy**. Cada push na branch `main` publica o site de novo automaticamente.
 
-> Use somente a chave **anon public**. Nunca use a `service_role`.
+> Se você alterar as chaves depois, faça um **Redeploy**. O Vite só lê as chaves na hora de montar o site.
 
-## 3. Publicar
+## Atualizações do banco
 
-1. No GitHub, abra **Settings → Pages → Source** e escolha **GitHub Actions**.
-2. Cada push na branch `main` publica o site sozinho. Para publicar sem push, abra **Actions → Publicar no GitHub Pages → Run workflow**.
-3. O link fica assim: `https://felipelima0211.github.io/Festival-de-Natal-26---Autoriza-o-de-Ve-uculos/`
+- `supabase/atualizacao-01.sql`: avisa quais lojas já têm os 3 veículos e mostra a mensagem "Para a loja X, os 3 veículos já foram cadastrados".
 
 ## Links
 
