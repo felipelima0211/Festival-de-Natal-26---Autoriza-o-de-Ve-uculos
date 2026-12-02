@@ -202,7 +202,32 @@ function servidor() {
       '<div class="card"><div class="ok-topo"><h2>Veículo autorizado com sucesso!</h2>' +
       '<div class="ok-loja">'+esc(r.loja)+'</div>' +
       '<div class="placaBR"><div class="faixa">BRASIL</div><div class="num">'+esc(formatarPlaca(r.placa))+'</div></div>' +
-      '<div class="ok-cod"><span>Código</span>'+esc(r.codigo)+'</div></div></div>';
+      '<div class="ok-cod"><span>Código</span>'+esc(r.codigo)+'</div></div>' +
+      '<button id="baixar">Salvar imagem na galeria</button>' +
+      '<button class="sec" id="copiar">Copiar link da autorização</button>' +
+      '<button class="sec" id="nova">Cadastrar outro veículo</button></div>';
+    var url = gerarImagem(r, link), nome = 'autorizacao-' + r.placa + '.png';
+    document.getElementById('baixar').onclick = function(){
+      var baixar = function(){
+        var a = document.createElement('a'); a.href = url; a.download = nome;
+        document.body.appendChild(a); a.click(); a.remove();
+      };
+      // No celular, abre o menu de compartilhar, que tem a opção "Salvar imagem" na galeria
+      fetch(url).then(function(res){ return res.blob(); }).then(function(blob){
+        var arq = new File([blob], nome, { type: 'image/png' });
+        if (navigator.canShare && navigator.canShare({ files: [arq] })) {
+          return navigator.share({ files: [arq], title: 'Autorização ' + r.codigo }).catch(function(e){ if (e && e.name !== 'AbortError') baixar(); });
+        }
+        baixar();
+      }).catch(baixar);
+    };
+    document.getElementById('copiar').onclick = function(){
+      var b = this;
+      var ok = function(){ b.textContent = 'Link copiado ✓'; };
+      if (navigator.clipboard) navigator.clipboard.writeText(link).then(ok, function(){ prompt('Copie o link:', link); });
+      else prompt('Copie o link:', link);
+    };
+    document.getElementById('nova').onclick = function(){ abertoEm = Date.now(); faixa(true); carregarForm(); };
     window.scrollTo(0,0);
   }
 
